@@ -5,15 +5,23 @@ import { db, mongoClient } from "./mongo";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 
+const stripTrailingSlashes = (value: string) => value.replace(/\/+$/, "");
+
 /**
  * Deduplicated trusted origins: the configured auth URL (production/preview
- * origin) plus the local dev server.
+ * origin), an optional app URL, and the local dev server. Every entry is
+ * trimmed, stripped of trailing slashes and empties are dropped, so
+ * `https://app.vercel.app/` and `https://app.vercel.app` never coexist.
  */
 const trustedOrigins = Array.from(
   new Set(
-    [baseURL, "http://localhost:3000"].filter(
-      (origin): origin is string => typeof origin === "string" && origin.length > 0
-    )
+    [baseURL, process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000"]
+      .filter(
+        (origin): origin is string =>
+          typeof origin === "string" && origin.trim().length > 0
+      )
+      .map((origin) => stripTrailingSlashes(origin.trim()))
+      .filter((origin) => origin.length > 0)
   )
 );
 

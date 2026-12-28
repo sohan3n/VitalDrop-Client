@@ -4,7 +4,7 @@ const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 /** Joins the base URL and a path without ever producing `//` in the middle. */
 function joinUrl(base: string, path: string): string {
-  const normalizedBase = base.replace(/\/+$/, "");
+  const normalizedBase = base.trim().replace(/\/+$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `${normalizedBase}${normalizedPath}`;
 }
@@ -55,10 +55,18 @@ export async function apiFetch<T>(
     requestHeaders.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(joinUrl(RAW_API_URL, path), {
-    ...rest,
-    headers: requestHeaders,
-  });
+  let response: Response;
+  try {
+    response = await fetch(joinUrl(RAW_API_URL, path), {
+      ...rest,
+      headers: requestHeaders,
+    });
+  } catch {
+    // DNS/offline/timeout failures — never surface a raw browser error.
+    throw new Error(
+      "Could not reach the VitalDrop API. Check your connection and try again."
+    );
+  }
 
   const text = await response.text();
   let payload: unknown = null;
@@ -77,6 +85,14 @@ export async function apiFetch<T>(
     throw new ApiError(
       response.status,
       backendMessage ?? `Request failed with status ${response.status}.`
+    );
+  }
+
+  // 2xx with a body that is not valid JSON (proxy/HTML error page, etc.).
+  if (text && payload === null) {
+    throw new ApiError(
+      502,
+      "The server sent an unexpected response. Please try again."
     );
   }
 
