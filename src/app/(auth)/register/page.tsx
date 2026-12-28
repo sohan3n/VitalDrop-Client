@@ -151,7 +151,7 @@ export default function RegisterPage() {
     const objectUrl = URL.createObjectURL(file);
     previewUrlRef.current = objectUrl;
     setAvatarPreview(objectUrl);
-    setUploadProgress(0);
+    setUploadProgress(null); // progress only runs during the real upload
 
     setValue("avatar", event.target.files, { shouldValidate: true });
   };
@@ -165,6 +165,7 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
+      setUploadProgress(0);
       const avatarUrl = await uploadImageToImgBB(file, setUploadProgress);
 
       const { error } = await signUp.email({
@@ -186,6 +187,7 @@ export default function RegisterPage() {
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
+      setUploadProgress(null);
       toast.error(
         error instanceof Error ? error.message : "Something went wrong. Please try again."
       );
