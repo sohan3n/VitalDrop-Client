@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
@@ -8,6 +11,27 @@
   --color-brand-soft: #FEF2F2;
   --color-slate-ink: #0F172A;
   --color-canvas: #F8FAFC;
+
+  /* Semantic tokens mapped onto the VitalDrop palette (shadcn/ui) */
+  --color-background: #F8FAFC;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #0F172A;
+  --color-primary: #B91C1C;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #FEF2F2;
+  --color-secondary-foreground: #991B1B;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #64748B;
+  --color-accent: #FEF2F2;
+  --color-accent-foreground: #991B1B;
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-input: #E2E8F0;
+  --color-ring: #B91C1C;
 }
 
 @layer base {
@@ -15,5 +39,10 @@
     font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
     color: #0F172A;
     letter-spacing: -0.02em;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
   }
 }

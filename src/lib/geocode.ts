@@ -18,25 +18,25 @@ export interface Upazila {
 function unwrapTableData<T>(raw: unknown): T[] {
   if (Array.isArray(raw)) {
     const tableEntry = raw.find(
-      (item): item is { type: string; [invalid URL] T[] } =>
+      (item): item is { type: string; data: T[] } =>
         typeof item === "object" &&
         item !== null &&
         "type" in item &&
         (item as { type: string }).type === "table" &&
         "data" in item &&
-        Array.isArray((item as { [invalid URL] unknown }).data)
+        Array.isArray((item as { data: unknown }).data)
     );
-    return tableEntry ? [invalid URL] : (raw as T[]);
+    return tableEntry ? tableEntry.data : (raw as T[]);
   }
   return [];
 }
 
 export const DISTRICTS: District[] = unwrapTableData<District>(rawDistricts).sort(
-  (a, b) => a.name.localeCompare([invalid URL])
+  (a, b) => a.name.localeCompare(b.name)
 );
 
 export const UPAZILAS: Upazila[] = unwrapTableData<Upazila>(rawUpazilas).sort(
-  (a, b) => a.name.localeCompare([invalid URL])
+  (a, b) => a.name.localeCompare(b.name)
 );
 
 export function getDistrictByName(name: string): District | undefined {
@@ -46,5 +46,5 @@ export function getDistrictByName(name: string): District | undefined {
 export function getUpazilasByDistrictName(districtName: string): Upazila[] {
   const district = getDistrictByName(districtName);
   if (!district) return [];
-  return UPAZILAS.filter((u) => u.district_id === [invalid URL]);
+  return UPAZILAS.filter((u) => u.district_id === district.id);
 }
