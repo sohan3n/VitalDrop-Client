@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { BloodDonationChatbot } from "@/components/shared/BloodDonationChatbot";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -31,6 +32,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F172A] antialiased">
         {children}
         <Toaster position="top-right" richColors closeButton />
+        <BloodDonationChatbot />
       </body>
     </html>
   );
