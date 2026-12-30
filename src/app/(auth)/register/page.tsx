@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { signUp } from "@/lib/auth-client";
+import { signUp, useSession } from "@/lib/auth-client";
 import { BLOOD_GROUPS } from "@/lib/status-styles";
 import { DISTRICTS, getUpazilasByDistrictName } from "@/lib/geocode";
 import {
@@ -67,6 +67,7 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
+  const { refetch } = useSession();
   const router = useRouter();
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -182,6 +183,10 @@ export default function RegisterPage() {
         toast.error(error.message || "Could not create your account. Please try again.");
         return;
       }
+
+      // Populate the client session atom BEFORE navigating, so AuthGuard
+      // mounts with the authenticated user instead of stale logged-out state.
+      await refetch();
 
       toast.success("Welcome to VitalDrop! Your donor profile is ready.");
       router.push("/dashboard");

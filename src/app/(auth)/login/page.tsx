@@ -14,7 +14,7 @@ import { FormField } from "@/components/auth/FormField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { signIn } from "@/lib/auth-client";
+import { signIn, useSession } from "@/lib/auth-client";
 
 const loginSchema = z.object({
   email: z
@@ -39,6 +39,7 @@ function safeCallbackUrl(raw: string | null): string {
 }
 
 function LoginForm() {
+  const { refetch } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
@@ -67,6 +68,10 @@ function LoginForm() {
         toast.error(error.message || "Invalid email or password.");
         return;
       }
+
+      // Populate the client session atom BEFORE navigating, so AuthGuard
+      // mounts with the authenticated user instead of stale logged-out state.
+      await refetch();
 
       toast.success("Signed in successfully.");
       router.push(callbackUrl);
