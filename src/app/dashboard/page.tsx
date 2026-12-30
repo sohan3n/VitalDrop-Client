@@ -5,10 +5,10 @@ import Link from "next/link";
 import { ArrowRight, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 
+import { AdminStatsSection } from "@/components/dashboard/AdminStatsSection";
 import { DonationRequestsTable } from "@/components/dashboard/DonationRequestsTable";
 import { TableSkeleton } from "@/components/shared/PageSkeleton";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -20,53 +20,66 @@ interface MyRequestsResponse {
 }
 
 export default function DashboardHomePage() {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
   const user = session?.user as { name?: string; role?: string } | undefined;
   const role = user?.role ?? "donor";
 
   const [recentRequests, setRecentRequests] = useState<DonationRequestDetail[]>([]);
-  const [loading, setLoading] = useState(role === "donor");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadRecent = useCallback(async () => {
-    if (role !== "donor") return;
     setLoading(true);
+    setError(null);
     try {
       const res = await apiFetch<MyRequestsResponse>(
-        "/api/requests/my?limit=3&page=1",
+        "/api/requests/my?page=1&limit=3",
         { auth: true }
       );
       setRecentRequests(res.data);
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to load your recent requests."
-      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to load your recent requests.";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
-  }, [role]);
+  }, []);
 
+  // Wait for the session to hydrate first: while `isPending` the role still
+  // reads as "donor", so admins/volunteers would otherwise fire a wasted
+  // `/api/requests/my` call before their real role is known.
   useEffect(() => {
+    if (isPending || role !== "donor") return;
     loadRecent();
-  }, [loadRecent]);
+  }, [isPending, role, loadRecent]);
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Header (All Roles) */}
-      <Card className="border-slate-200 bg-white shadow-sm">
-        <CardContent className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+    <div className="space-y-6">
+      {/* Welcome Banner (all roles) */}
+      <div className="rounded-2xl border border-red-100 bg-[#FEF2F2] p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#B91C1C]">
-              {role} Dashboard
+              {role === "admin"
+                ? "Admin Dashboard"
+                : role === "volunteer"
+                ? "Volunteer Dashboard"
+                : "Donor Dashboard"}
             </p>
-            <h1 className="mt-1 font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
-              Welcome back, {user?.name ?? "Donor"}!
+            <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-[#0F172A]">
+              Welcome back, {user?.name || "VitalDrop Member"}!
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Manage blood donation requests and keep your profile up to date.
+              {role === "donor"
+                ? "Manage your recent blood donation requests and keep your donor profile updated."
+                : "Monitor platform donors, funding, and blood donation request trends at a glance."}
             </p>
           </div>
+
           <Link
             href="/dashboard/create-donation-request"
             className={cn(
@@ -77,18 +90,29 @@ export default function DashboardHomePage() {
             <PlusCircle className="mr-2 h-4 w-4" />
             Create Request
           </Link>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Donor View: Max 3 recent own requests (hidden if none!) */}
-      {role === "donor" && (
+      {/* Admin & Volunteer: live KPI cards + request chart */}
+      {!isPending && (role === "admin" || role === "volunteer") && (
+        <AdminStatsSection />
+      )}
+
+      {/* Donor: at most 3 recent own requests — section hidden when empty */}
+      {!isPending && role === "donor" && (
         <>
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
           {loading ? (
             <TableSkeleton />
           ) : recentRequests.length > 0 ? (
             <section className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-heading text-xl font-bold text-[#0F172A]">
+                <h2 className="font-heading text-lg font-semibold text-[#0F172A]">
                   Recent Donation Requests
                 </h2>
               </div>
@@ -103,7 +127,7 @@ export default function DashboardHomePage() {
                   href="/dashboard/my-donation-requests"
                   className={cn(
                     buttonVariants({ variant: "outline" }),
-                    "border-slate-300 text-[#0F172A] hover:bg-slate-50"
+                    "border-[#B91C1C]/30 text-[#B91C1C] hover:bg-red-50 hover:text-[#991B1B]"
                   )}
                 >
                   View my all request
@@ -113,15 +137,6 @@ export default function DashboardHomePage() {
             </section>
           ) : null}
         </>
-      )}
-
-      {/* Admin/Volunteer Overview Stats will be added in Phase 5.3 */}
-      {(role === "admin" || role === "volunteer") && (
-        <Card className="border-dashed border-slate-300 bg-white">
-          <CardContent className="p-8 text-center text-sm text-slate-600">
-            Admin & Volunteer KPI cards and charts are up next in Phase 5.3.
-          </CardContent>
-        </Card>
       )}
     </div>
   );
