@@ -67,12 +67,22 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
-  const { refetch } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const router = useRouter();
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Guards the already-authenticated redirect below so it never overrides
+  // the post-signup navigation after a fresh submit.
+  const isSubmittingRef = useRef(false);
+
+  // Already signed in (any role): never linger on /register.
+  useEffect(() => {
+    if (!isPending && session && !isSubmittingRef.current) {
+      router.replace("/dashboard");
+    }
+  }, [isPending, session, router]);
   const previewUrlRef = useRef<string | null>(null);
 
   const {
@@ -164,6 +174,7 @@ export default function RegisterPage() {
       return;
     }
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       setUploadProgress(0);
@@ -202,6 +213,17 @@ export default function RegisterPage() {
   };
 
   const busy = isSubmitting;
+
+  // Redirecting an already-authenticated user: show a minimal loading state
+  // instead of flashing the auth form.
+  if (!isPending && session && !isSubmittingRef.current) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm text-[#64748B]">
+        <Loader2 className="mr-2 size-4 animate-spin text-[#B91C1C]" aria-hidden />
+        Redirecting to your dashboard…
+      </div>
+    );
+  }
 
   return (
     <AuthLayout

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -39,12 +39,22 @@ function safeCallbackUrl(raw: string | null): string {
 }
 
 function LoginForm() {
-  const { refetch } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Guards the already-authenticated redirect below so it never overrides
+  // the callbackUrl navigation after a fresh sign-in submit.
+  const isSubmittingRef = useRef(false);
+
+  // Already signed in (any role): never linger on /login.
+  useEffect(() => {
+    if (!isPending && session && !isSubmittingRef.current) {
+      router.replace("/dashboard");
+    }
+  }, [isPending, session, router]);
 
   const {
     register,
@@ -57,6 +67,7 @@ function LoginForm() {
   });
 
   const onSubmit = async (values: LoginValues) => {
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       const { error } = await signIn.email({
@@ -82,6 +93,17 @@ function LoginForm() {
       setIsSubmitting(false);
     }
   };
+
+  // Redirecting an already-authenticated user: show a minimal loading state
+  // instead of flashing the auth form.
+  if (!isPending && session && !isSubmittingRef.current) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm text-[#64748B]">
+        <Loader2 className="mr-2 size-4 animate-spin text-[#B91C1C]" aria-hidden />
+        Redirecting to your dashboard…
+      </div>
+    );
+  }
 
   return (
     <AuthLayout

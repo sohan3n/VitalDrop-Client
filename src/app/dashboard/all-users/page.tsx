@@ -18,6 +18,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -421,9 +422,12 @@ export default function AllUsersPage() {
                               <MoreHorizontal className="h-4 w-4" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuLabel>
-                                Manage User
-                              </DropdownMenuLabel>
+                              {/* Base UI GroupLabel requires a Menu.Group ancestor (error #31 otherwise). */}
+                              <DropdownMenuGroup>
+                                <DropdownMenuLabel>
+                                  Manage User
+                                </DropdownMenuLabel>
+                              </DropdownMenuGroup>
                               <DropdownMenuSeparator />
 
                               {u.status === "active" ? (

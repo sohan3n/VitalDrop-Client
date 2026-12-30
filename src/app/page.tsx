@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { useSession } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,7 @@ const fadeUp = {
 };
 
 export default function HomePage() {
+  const { data: session } = useSession();
   const {
     register,
     handleSubmit,
@@ -149,7 +151,7 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href="/register"
+                href={session ? "/dashboard" : "/register"}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "bg-[#B91C1C] text-white hover:bg-[#991B1B]"
