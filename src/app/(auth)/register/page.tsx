@@ -191,6 +191,9 @@ export default function RegisterPage() {
       });
 
       if (error) {
+        // Failure only: re-arm the already-authed redirect guard. On success
+        // the ref stays true so it cannot race the post-signup navigation.
+        isSubmittingRef.current = false;
         toast.error(error.message || "Could not create your account. Please try again.");
         return;
       }
@@ -203,6 +206,7 @@ export default function RegisterPage() {
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
+      isSubmittingRef.current = false;
       setUploadProgress(null);
       toast.error(
         error instanceof Error ? error.message : "Something went wrong. Please try again."

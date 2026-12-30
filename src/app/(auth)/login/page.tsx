@@ -76,6 +76,9 @@ function LoginForm() {
       });
 
       if (error) {
+        // Failure only: re-arm the already-authed redirect guard. On success
+        // the ref stays true so it cannot race the callbackUrl navigation.
+        isSubmittingRef.current = false;
         toast.error(error.message || "Invalid email or password.");
         return;
       }
@@ -88,6 +91,7 @@ function LoginForm() {
       router.push(callbackUrl);
       router.refresh();
     } catch {
+      isSubmittingRef.current = false;
       toast.error("Could not sign you in. Please try again.");
     } finally {
       setIsSubmitting(false);

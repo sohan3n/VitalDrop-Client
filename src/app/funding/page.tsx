@@ -212,6 +212,7 @@ function FundingPageInner() {
                   ? err.message
                   : "Could not verify Stripe payment.",
             });
+            router.replace("/funding", { scroll: false });
           }
         }
         return;
