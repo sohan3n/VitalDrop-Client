@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VitalDrop — Blood Donation Application (Client)
 
-## Getting Started
+VitalDrop connects blood donors, recipients, volunteers, and administrators across Bangladesh through a fast, responsive, and accessible web application.
 
-First, run the development server:
+- **Live Client URL:** https://vital-dropp.vercel.app
+- **Live Server API URL:** https://vital-drop-server.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Purpose
+Finding verified, eligible blood donors during an emergency is often stressful and slow. VitalDrop streamlines donor discovery by blood group and Bangladesh location (District & Upazila), provides structured donation request tracking with strict status workflows, role-based dashboards, community funding, and AI-powered blood donation guidance.
+
+## Key Features
+- **Authentication & Role-Based Access:** Email and password authentication via Better Auth + MongoDB adapter + JWT plugin with reload-safe protected routes. Roles: `donor`, `volunteer`, and `admin`.
+- **Donor Registration & Geocode Cascade:** Registration with ImgBB avatar upload and cascading Bangladesh District → Upazila selectors.
+- **Public Donor Search (`/search`):** Starts empty by default; filter active donors by blood group, district, and upazila with 90-day cooldown eligibility badges and **vector PDF export** (`jspdf` + `jspdf-autotable`).
+- **Donation Requests Workflow:** Public pending requests directory (`/donation-requests`), private full-details view with Donate confirmation modal (`/donation-requests/[id]`), and phone-number privacy gating.
+- **Responsive Sidebar-Only Dashboard (`/dashboard`):**
+  - **Donor:** Welcome banner, up to 3 recent requests, full **My Donation Requests** page with status filters & pagination, Create/Edit/Delete requests, and Profile editing with 90-day cooldown tracking & availability toggle.
+  - **Volunteer:** Dashboard KPIs, Daily/Weekly/Monthly **Recharts** analytics, and All Blood Donation Requests (`statusOnly` mode — status updates only).
+  - **Admin:** Full user management (Block/Unblock, Make Volunteer, Make Admin), full request management, KPI cards, and Daily/Weekly/Monthly **Recharts** analytics.
+- **Funding (`/funding`):** Private community funding page supporting **both SSLCommerz and Stripe Checkout** with idempotent server-side verification and funding history table.
+- **AI Blood Donation Chatbot:** Floating assistant widget across public and dashboard pages answering eligibility, preparation, process, and aftercare questions with a mandatory medical-advice disclaimer.
+- **UI/UX & Polish:** Framer Motion animations, equal-height cards, custom `404` & error boundaries, skeleton loaders, and responsive mobile drawers.
+
+## Tech Stack & Key npm Packages
+- `next` (App Router, TypeScript) & `react`
+- `tailwindcss` v4 & `shadcn/ui` (Base UI variant)
+- `better-auth` & `mongodb`
+- `recharts` (Admin/Volunteer donation request charts)
+- `framer-motion` (animations)
+- `jspdf` & `jspdf-autotable` (donor search PDF export)
+- `lucide-react` (icons)
+
+## Environment Variables (`.env.local` — keys only)
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+MONGODB_URI=
+DB_NAME=vitaldrop
+NEXT_PUBLIC_IMGBB_API_KEY=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Development
+```powershell
+npm install
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production Build
+```powershell
+npx tsc --noEmit; npm run build
+npm start
+```

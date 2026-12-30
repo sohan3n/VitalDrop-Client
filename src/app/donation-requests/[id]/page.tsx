@@ -83,11 +83,17 @@ function RequestDetailsContent() {
   }, [loadDetail]);
 
   const user = session?.user as
-    | { name?: string; email?: string; status?: string }
+    | { name?: string; email?: string; status?: string; role?: string }
     | undefined;
   const isOwner =
     Boolean(detail && user?.email) &&
     detail!.requesterEmail.toLowerCase() === user!.email!.toLowerCase();
+  // Phone privacy (defense-in-depth; server also blanks it): owner, staff, or accepted donor only.
+  const isStaff = user?.role === "admin" || user?.role === "volunteer";
+  const isAcceptedDonor =
+    Boolean(detail && user?.email && detail.donorEmail) &&
+    detail!.donorEmail!.toLowerCase() === user!.email!.toLowerCase();
+  const canSeePhone = isOwner || isStaff || isAcceptedDonor;
   const isBlocked = user?.status === "blocked";
   const canDonate = detail?.status === "pending" && !isOwner && !isBlocked;
 
@@ -273,7 +279,7 @@ function RequestDetailsContent() {
                 </p>
               </div>
 
-              {detail.contactPhone ? (
+              {canSeePhone && detail.contactPhone ? (
                 <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-[#065F46]">
                     <Phone className="h-4 w-4" />

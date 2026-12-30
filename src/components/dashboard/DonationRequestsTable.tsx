@@ -190,7 +190,7 @@ export function DonationRequestsTable({
                   </TableCell>
 
                   <TableCell className="text-sm">
-                    {item.donorName && item.donorEmail ? (
+                    {item.status === "inprogress" && item.donorName && item.donorEmail ? (
                       <div>
                         <p className="font-medium text-[#0F172A]">{item.donorName}</p>
                         <p className="text-xs text-slate-500">{item.donorEmail}</p>

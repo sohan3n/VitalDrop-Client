@@ -42,7 +42,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
   "http://localhost:5000";
 
 type UserRole = "donor" | "volunteer" | "admin";
@@ -437,7 +437,7 @@ export default function AllUsersPage() {
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem
-                                  disabled={busy}
+                                  disabled={isSelf || busy}
                                   className="text-emerald-700 focus:text-emerald-800"
                                   onClick={() => updateUserStatus(u, "active")}
                                 >
@@ -462,7 +462,7 @@ export default function AllUsersPage() {
 
                               {u.role !== "admin" && (
                                 <DropdownMenuItem
-                                  disabled={busy}
+                                  disabled={isSelf || busy}
                                   onClick={() => updateUserRole(u, "admin")}
                                 >
                                   <UserCog className="mr-2 h-4 w-4" />

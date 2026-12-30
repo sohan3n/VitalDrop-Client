@@ -40,7 +40,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
   "http://localhost:5000";
 
 type FundingProvider = "sslcommerz" | "stripe";
@@ -147,6 +147,7 @@ function FundingPageInner() {
             type: "canceled",
             message: "Payment was canceled. No amount was charged.",
           });
+          router.replace("/funding", { scroll: false });
         }
         return;
       }
@@ -157,6 +158,18 @@ function FundingPageInner() {
             type: "failed",
             message: "Payment verification failed. Please try again.",
           });
+          router.replace("/funding", { scroll: false });
+        }
+        return;
+      }
+
+      if (status === "success" && returnedProvider === "stripe" && !sessionId) {
+        if (!cancelled) {
+          setBanner({
+            type: "failed",
+            message: "Could not verify Stripe payment. Please sign in and try again.",
+          });
+          router.replace("/funding", { scroll: false });
         }
         return;
       }

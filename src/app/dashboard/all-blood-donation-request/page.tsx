@@ -19,7 +19,7 @@ import type { DonationStatus } from "@/lib/status-styles";
 import type { DonationRequestDetail } from "@/types/request";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
   "http://localhost:5000";
 
 const STATUS_OPTIONS: { label: string; value: "all" | DonationStatus }[] = [
